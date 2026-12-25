@@ -325,8 +325,40 @@ details.adv[open] summary { margin-bottom: 12px; }
   var gate = document.getElementById("gate");
   var gIn = document.getElementById("gate-in");
   var gErr = document.getElementById("gate-err");
+
+  // GoatCounter: 접속 코드 해제 '이용자' 이벤트(unlocked) 기록 (세션당 1회)
+  var gcUnlockedTracked = false;
+  function sendUnlockedEvent() {
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      window.goatcounter.count({ path: "unlocked", title: "접속 코드 해제", event: true });
+    }
+  }
+  function trackUnlocked() {
+    if (gcUnlockedTracked) return;
+    gcUnlockedTracked = true;
+    try {
+      if (sessionStorage.getItem("rc_unlocked_tracked_v1") === "1") return;
+      sessionStorage.setItem("rc_unlocked_tracked_v1", "1");
+    } catch (e) {}
+    if (window.goatcounter && typeof window.goatcounter.count === "function") {
+      sendUnlockedEvent();
+      return;
+    }
+    var tries = 0;
+    var t = setInterval(function() {
+      tries++;
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        clearInterval(t);
+        sendUnlockedEvent();
+      } else if (tries >= 40) {
+        clearInterval(t);
+      }
+    }, 150);
+  }
+
   if (localStorage.getItem("rc_unlocked_v1") === "1") {
     gate.style.display = "none";
+    trackUnlocked();
   }
   function tryUnlock() {
     var val = (gIn.value || "").trim().toUpperCase();
@@ -334,6 +366,7 @@ details.adv[open] summary { margin-bottom: 12px; }
       localStorage.setItem("rc_unlocked_v1", "1");
       gate.style.display = "none";
       gErr.textContent = "";
+      trackUnlocked();
     } else {
       gErr.textContent = "코드가 일치하지 않아요. 영상에서 다시 확인해 주세요.";
     }
@@ -581,5 +614,8 @@ details.adv[open] summary { margin-bottom: 12px; }
   calc();
 })();
 </script>
+<!-- GoatCounter 방문자 분석 (비공개 대시보드: https://investacademy.goatcounter.com) -->
+<script data-goatcounter="https://investacademy.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
