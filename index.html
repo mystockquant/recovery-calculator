@@ -175,16 +175,6 @@ details.adv[open] summary { margin-bottom: 12px; }
 </style>
 </head>
 <body>
-<div class="gate-overlay" id="gate">
-  <div class="gate-box">
-    <h2 class="gate-title">투자아카데미 구독자 전용</h2>
-    <p class="gate-sub">물림·회복 계산기 접속 코드를 입력해 주세요.<br>접속 코드는 채널 프로필의 구글 폼 신청 시 이메일로 보내드려요.</p>
-    <input class="gate-input" id="gate-in" type="text" placeholder="접속 코드 입력" autocapitalize="characters" autocomplete="off">
-    <p class="gate-err" id="gate-err"></p>
-    <button class="gate-btn" id="gate-go" type="button">열기</button>
-    <a class="gate-sub-btn" href="https://www.youtube.com/@soxlneverdie?sub_confirmation=1" target="_blank" rel="noopener">구독하고 코드 받기</a>
-  </div>
-</div>
 <div class="wrap">
   <section class="hero">
     <div class="hero-top">
@@ -312,7 +302,8 @@ details.adv[open] summary { margin-bottom: 12px; }
         <tbody id="cmp-body"></tbody>
       </table>
       <div id="copy-box" style="background:var(--fill);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;color:var(--text);white-space:pre-line;user-select:text;-webkit-user-select:text;"></div>
-      <a class="btn-cta" href="https://www.youtube.com/@soxlneverdie?sub_confirmation=1" target="_blank" rel="noopener">투자아카데미 구독</a>
+      <p style="margin:6px 0 0;font-size:12.5px;color:rgb(255 255 255 / .78);text-align:center;">도움이 되셨다면 유튜브 <b>구독·좋아요</b> 부탁드려요! 다음 무료 도구 제작에 큰 힘이 됩니다.</p>
+      <a class="btn-cta" href="https://www.youtube.com/@soxlneverdie?sub_confirmation=1" target="_blank" rel="noopener">▶ 투자아카데미 구독 · 좋아요 하러 가기</a>
     </section>
   </div>
 
@@ -321,58 +312,7 @@ details.adv[open] summary { margin-bottom: 12px; }
 
 <script>
 (function() {
-  var ACCESS_CODE = "IA26VIP";
-  var gate = document.getElementById("gate");
-  var gIn = document.getElementById("gate-in");
-  var gErr = document.getElementById("gate-err");
-
-  // GoatCounter: 접속 코드 해제 '이용자' 이벤트(unlocked) 기록 (세션당 1회)
-  var gcUnlockedTracked = false;
-  function sendUnlockedEvent() {
-    if (window.goatcounter && typeof window.goatcounter.count === "function") {
-      window.goatcounter.count({ path: "unlocked", title: "접속 코드 해제", event: true });
-    }
-  }
-  function trackUnlocked() {
-    if (gcUnlockedTracked) return;
-    gcUnlockedTracked = true;
-    try {
-      if (sessionStorage.getItem("rc_unlocked_tracked_v1") === "1") return;
-      sessionStorage.setItem("rc_unlocked_tracked_v1", "1");
-    } catch (e) {}
-    if (window.goatcounter && typeof window.goatcounter.count === "function") {
-      sendUnlockedEvent();
-      return;
-    }
-    var tries = 0;
-    var t = setInterval(function() {
-      tries++;
-      if (window.goatcounter && typeof window.goatcounter.count === "function") {
-        clearInterval(t);
-        sendUnlockedEvent();
-      } else if (tries >= 40) {
-        clearInterval(t);
-      }
-    }, 150);
-  }
-
-  if (localStorage.getItem("ia_unlocked_v2") === "1") {
-    gate.style.display = "none";
-    trackUnlocked();
-  }
-  function tryUnlock() {
-    var val = (gIn.value || "").trim().toUpperCase();
-    if (val === ACCESS_CODE) {
-      localStorage.setItem("ia_unlocked_v2", "1");
-      gate.style.display = "none";
-      gErr.textContent = "";
-      trackUnlocked();
-    } else {
-      gErr.textContent = "코드가 일치하지 않아요. 영상에서 다시 확인해 주세요.";
-    }
-  }
-  document.getElementById("gate-go").addEventListener("click", tryUnlock);
-  gIn.addEventListener("keydown", function(e) { if (e.key === "Enter") tryUnlock(); });
+  // 무료 공개 모드: 접속 코드 잠금 해제됨 (기존 GoatCounter 페이지뷰 집계 유지)
 
   var mode = "USD";
   var PRESETS = {
