@@ -178,7 +178,7 @@ details.adv[open] summary { margin-bottom: 12px; }
 <div class="gate-overlay" id="gate">
   <div class="gate-box">
     <h2 class="gate-title">투자아카데미 구독자 전용</h2>
-    <p class="gate-sub">물림·회복 계산기 접속 코드를 입력해 주세요.<br>코드는 영상 마지막 화면 · 고정댓글 · 커뮤니티에서 확인하실 수 있어요.</p>
+    <p class="gate-sub">물림·회복 계산기 접속 코드를 입력해 주세요.<br>접속 코드는 채널 프로필의 구글 폼 신청 시 이메일로 보내드려요.</p>
     <input class="gate-input" id="gate-in" type="text" placeholder="접속 코드 입력" autocapitalize="characters" autocomplete="off">
     <p class="gate-err" id="gate-err"></p>
     <button class="gate-btn" id="gate-go" type="button">열기</button>
@@ -321,7 +321,7 @@ details.adv[open] summary { margin-bottom: 12px; }
 
 <script>
 (function() {
-  var ACCESS_CODE = "IA2026";
+  var ACCESS_CODE = "IA26VIP";
   var gate = document.getElementById("gate");
   var gIn = document.getElementById("gate-in");
   var gErr = document.getElementById("gate-err");
@@ -356,14 +356,14 @@ details.adv[open] summary { margin-bottom: 12px; }
     }, 150);
   }
 
-  if (localStorage.getItem("rc_unlocked_v1") === "1") {
+  if (localStorage.getItem("ia_unlocked_v2") === "1") {
     gate.style.display = "none";
     trackUnlocked();
   }
   function tryUnlock() {
     var val = (gIn.value || "").trim().toUpperCase();
     if (val === ACCESS_CODE) {
-      localStorage.setItem("rc_unlocked_v1", "1");
+      localStorage.setItem("ia_unlocked_v2", "1");
       gate.style.display = "none";
       gErr.textContent = "";
       trackUnlocked();
