@@ -98,6 +98,7 @@ html, body {
 .hero-big { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
 .hero-save { font-size: 14px; font-weight: 700; color: #4ADE80; }
 .hero-sentence { margin: 0; font-size: 13px; color: rgb(255 255 255 / .78); line-height: 1.45; }
+.hero-asof { margin: 0; font-size: 11.5px; color: rgb(255 255 255 / .62); }
 .hero-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stat { background: rgb(255 255 255 / .10); border-radius: var(--r-in); padding: 10px; display: flex; flex-direction: column; gap: 3px; }
 .stat-l { font-size: 11px; color: rgb(255 255 255 / .66); }
@@ -200,6 +201,7 @@ details.adv[open] summary { margin-bottom: 12px; }
         <span class="stat-v" id="stat-be-avg">-</span>
       </div>
     </div>
+    <p class="hero-asof" id="asof-line">프리셋 시세 기준일: 2026-12-30 종가 · 매일 자동 갱신</p>
   </section>
 
   <div class="two-col">
@@ -229,7 +231,7 @@ details.adv[open] summary { margin-bottom: 12px; }
         </div>
         <div class="field">
           <label for="in-cur" id="lbl-cur">현재가 ($)</label>
-          <input id="in-cur" type="number" step="0.01" value="38.77">
+          <input id="in-cur" type="number" step="0.01" value="35.42">
         </div>
       </div>
 
@@ -273,7 +275,7 @@ details.adv[open] summary { margin-bottom: 12px; }
           </div>
           <div class="field">
             <label for="in-fx">적용 환율 (원/$)</label>
-            <input id="in-fx" type="number" step="0.1" value="1338.2">
+            <input id="in-fx" type="number" step="0.1" value="1330.55">
           </div>
           <div class="field">
             <label for="in-tax">매도 세금·수수료 (%)</label>
@@ -307,7 +309,7 @@ details.adv[open] summary { margin-bottom: 12px; }
     </section>
   </div>
 
-  <p class="foot">※ 가정 수익률 기반 단순 수학 시뮬레이션이며 실제 주가 경로·변동성 끌림·환율 변동은 반영되지 않습니다. 투자 권유가 아니며 참고 프리셋은 2026-12-24 종가 기준입니다.</p>
+  <p class="foot">※ 가정 수익률 기반 단순 수학 시뮬레이션이며 실제 주가 경로·변동성 끌림·환율 변동은 반영되지 않습니다. 투자 권유가 아니며 참고 프리셋은 <span id="foot-asof">2026-12-30 종가 · 환율 1,330.55원/$</span> 기준입니다.</p>
 </div>
 
 <script>
@@ -315,18 +317,56 @@ details.adv[open] summary { margin-bottom: 12px; }
   // 무료 공개 모드: 접속 코드 잠금 해제됨 (기존 GoatCounter 페이지뷰 집계 유지)
 
   var mode = "USD";
+  // 내장 폴백 데이터(배포 시점 기준). 페이지 로드 후 ./data.json 이 더 최신이면 아래 값이 자동으로 바뀐다.
+  var DATA_ASOF = "2026-12-30";
+  var DATA_FX = 1330.55;
   var PRESETS = {
     USD: [
-      { name: "SOXL", avg: 62, cur: 38.77, qty: 100 },
-      { name: "TQQQ", avg: 74.44, cur: 54.49, qty: 50 },
-      { name: "QQQ", avg: 720, cur: 680.84, qty: 10 }
+      { name: "SOXL", key: "SOXL", avg: 62, cur: 35.42, qty: 100 },
+      { name: "TQQQ", key: "TQQQ", avg: 74.44, cur: 51.82, qty: 50 },
+      { name: "QQQ", key: "QQQ", avg: 720, cur: 669.63, qty: 10 }
     ],
     KRW: [
-      { name: "삼성전자", avg: 250000, cur: 183700, qty: 100 },
-      { name: "카카오", avg: 50000, cur: 30900, qty: 100 },
-      { name: "KODEX 레버리지", avg: 80000, cur: 55385, qty: 100 }
+      { name: "삼성전자", key: "005930.KS", avg: 250000, cur: 176100, qty: 100 },
+      { name: "카카오", key: "035720.KS", avg: 50000, cur: 31600, qty: 100 },
+      { name: "KODEX 레버리지", key: "122630.KS", avg: 80000, cur: 53540, qty: 100 }
     ]
   };
+
+  function setAsOfLabel(asOf, fxRate) {
+    var a = document.getElementById("asof-line");
+    if (a) a.textContent = "프리셋 시세 기준일: " + asOf + " 종가 · 매일 자동 갱신";
+    var f = document.getElementById("foot-asof");
+    if (f) f.textContent = asOf + " 종가 · 환율 " + Number(fxRate).toLocaleString("ko-KR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + "원/$";
+  }
+
+  // data.json 적용: 프리셋 현재가·기본 환율만 갱신하고, 사용자가 직접 고친 입력값은 건드리지 않는다.
+  function applyData(d) {
+    if (!d || !d.as_of) return;
+    var map = {};
+    (d.usd || []).concat(d.krw || []).forEach(function (x) { if (x && x.sym != null && isFinite(x.price)) map[x.sym] = x.price; });
+    var nameNow = (elName.value || "").trim();
+    var curNow = parseFloat(elCur.value);
+    var oldFx = DATA_FX;
+    ["USD", "KRW"].forEach(function (m) {
+      PRESETS[m].forEach(function (p) {
+        var old = p.cur;
+        if (map[p.key] != null) {
+          p.cur = map[p.key];
+          if (m === mode && p.name === nameNow && curNow === old) elCur.value = p.cur;
+        }
+      });
+    });
+    var fxNow = parseFloat(elFx.value);
+    if (typeof d.fx === "number" && d.fx > 0) {
+      DATA_FX = d.fx;
+      if (!isFinite(fxNow) || fxNow === oldFx) elFx.value = d.fx;
+    }
+    DATA_ASOF = d.as_of;
+    setAsOfLabel(DATA_ASOF, DATA_FX);
+    renderPresets();
+    calc();
+  }
 
   var elName = document.getElementById("in-name");
   var elAvg = document.getElementById("in-avg");
@@ -550,8 +590,17 @@ details.adv[open] summary { margin-bottom: 12px; }
     el.addEventListener("input", calc);
   });
 
+  setAsOfLabel(DATA_ASOF, DATA_FX);
   renderPresets();
   calc();
+
+  // 최신 data.json 이 있으면 반영. 실패(오프라인·file:// 등)하면 내장 데이터를 그대로 사용한다.
+  if (typeof fetch === "function") {
+    fetch("./data.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { try { applyData(d); } catch (e) {} })
+      .catch(function () { /* 내장 데이터 유지 */ });
+  }
 })();
 </script>
 <!-- GoatCounter 방문자 분석 (비공개 대시보드: https://investacademy.goatcounter.com) -->
