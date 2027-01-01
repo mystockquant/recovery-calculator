@@ -1,26 +1,26 @@
 {
- "as_of": "2026-12-30",
+ "as_of": "2026-12-31",
  "source": "Yahoo Finance chart API (일별 종가)",
- "fx": 1330.55,
- "fx_date": "2026-12-30",
+ "fx": 1333.61,
+ "fx_date": "2026-12-31",
  "usd": [
   {
    "sym": "SOXL",
    "name": "SOXL",
-   "price": 35.42,
-   "date": "2026-12-30"
+   "price": 33.7,
+   "date": "2026-12-31"
   },
   {
    "sym": "TQQQ",
    "name": "TQQQ",
-   "price": 51.82,
-   "date": "2026-12-30"
+   "price": 50.05,
+   "date": "2026-12-31"
   },
   {
    "sym": "QQQ",
    "name": "QQQ",
-   "price": 669.63,
-   "date": "2026-12-30"
+   "price": 662.52,
+   "date": "2026-12-31"
   }
  ],
  "krw": [
